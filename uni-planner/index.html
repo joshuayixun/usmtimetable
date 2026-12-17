@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UniFlow — University Timetable, Deadlines &amp; Event Planner</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+            </svg>
+          </div>
+          <div>
+            <span class="brand-name">UniFlow</span>
+            <span class="brand-sub">Academic Planner</span>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="Close navigation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/>
+            <rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>
+          </svg>
+          <span>Overview</span>
+          <span id="badge-today" class="nav-badge" hidden>0</span>
+        </button>
+
+        <button class="nav-item" data-view="timetable">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>
+          </svg>
+          <span>Timetable</span>
+          <span id="badge-classes" class="nav-badge muted">0</span>
+        </button>
+
+        <button class="nav-item" data-view="tasks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          <span>Tasks &amp; Events</span>
+          <span id="badge-pending" class="nav-badge">0</span>
+        </button>
+
+        <button class="nav-item" data-view="calendar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <span>Calendar</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Quick Filters</div>
+        <div class="quick-filter-pills">
+          <button class="pill-filter" data-quick-category="assignment">
+            <span class="dot dot-assignment"></span> Assignments <span class="count" id="count-assignment">0</span>
+          </button>
+          <button class="pill-filter" data-quick-category="tutorial">
+            <span class="dot dot-tutorial"></span> Tutorial Tasks <span class="count" id="count-tutorial">0</span>
+          </button>
+          <button class="pill-filter" data-quick-category="exam">
+            <span class="dot dot-exam"></span> Exams &amp; Quizzes <span class="count" id="count-exam">0</span>
+          </button>
+          <button class="pill-filter" data-quick-category="event">
+            <span class="dot dot-event"></span> Events <span class="count" id="count-event">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="data-actions">
+          <button id="export-btn" class="btn-ghost-sm" title="Export backup JSON">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export
+          </button>
+          <label class="btn-ghost-sm file-upload-btn" title="Import backup JSON">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Import
+            <input type="file" id="import-input" accept=".json" hidden />
+          </label>
+        </div>
+        <div class="data-actions">
+          <button id="sample-data-btn" class="btn-ghost-sm" title="Load sample university data">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            Sample
+          </button>
+          <button id="clear-data-btn" class="btn-ghost-sm danger-text" title="Clear all saved items">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            Clear All
+          </button>
+        </div>
+        <button id="theme-toggle-btn" class="theme-toggle">
+          <span class="theme-icon" id="theme-icon-sun" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </span>
+          <span class="theme-icon" id="theme-icon-moon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </span>
+          <span id="theme-label">Dark Mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="icon-btn mobile-only" aria-label="Open navigation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 id="view-title" class="page-title">Overview</h1>
+            <p id="today-subtitle" class="page-subtitle"></p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="global-search" placeholder="Search classes, tasks, courses..." aria-label="Search items" />
+          </div>
+
+          <button id="add-class-btn" class="btn btn-secondary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Add Class</span>
+          </button>
+
+          <button id="add-item-btn" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Add Task / Event</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Sample Banner (visible only when sample data is loaded initially or via button) -->
+      <div id="sample-banner" class="sample-banner" hidden>
+        <div class="sample-banner-text">
+          <strong>Sample schedule loaded</strong> — Edit, delete, or click <em>Clear All</em> in the sidebar to start with your own timetable and deadlines.
+        </div>
+        <div class="sample-banner-actions">
+          <button id="dismiss-sample-banner" class="btn-ghost-sm">Keep &amp; Hide Banner</button>
+          <button id="clear-sample-btn" class="btn-ghost-sm danger-text">Clear Sample Data</button>
+        </div>
+      </div>
+
+      <!-- Views Container -->
+      <main class="content-scroll">
+        <!-- 1. OVERVIEW VIEW -->
+        <section id="view-overview" class="view-panel active" aria-labelledby="view-title">
+          <!-- KPI Stats -->
+          <div class="stats-grid" id="overview-stats"></div>
+
+          <!-- Quick Add Bar -->
+          <form id="quick-add-form" class="card quick-add-card">
+            <div class="quick-add-header">
+              <span class="quick-add-title">Quick Add Deadline, Tutorial Task or Event</span>
+              <span class="quick-add-hint">Press Enter to save immediately</span>
+            </div>
+            <div class="quick-add-row">
+              <input type="text" id="qa-title" placeholder="e.g. Submit CS201 Lab 3, Tutorial 4 Q1-5, Study Group..." required />
+              <select id="qa-category" aria-label="Category">
+                <option value="assignment">Assignment</option>
+                <option value="tutorial">Tutorial Task</option>
+                <option value="exam">Exam / Quiz</option>
+                <option value="event">Event</option>
+              </select>
+              <input type="text" id="qa-course" placeholder="Course (e.g. CS201)" list="course-suggestions" />
+              <input type="date" id="qa-date" aria-label="Date" required />
+              <input type="time" id="qa-time" aria-label="Time" value="23:59" />
+              <button type="submit" class="btn btn-primary">Add</button>
+            </div>
+          </form>
+
+          <!-- Two-column Dashboard -->
+          <div class="overview-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Today's Timetable</h2>
+                  <p class="card-subtitle" id="today-day-label"></p>
+                </div>
+                <button class="link-btn" data-goto="timetable">Full Timetable →</button>
+              </div>
+              <div id="today-classes-list" class="stack-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Upcoming Deadlines &amp; Tasks</h2>
+                  <p class="card-subtitle">Overdue, due today, and upcoming</p>
+                </div>
+                <button class="link-btn" data-goto="tasks">Manage All →</button>
+              </div>
+              <div id="upcoming-tasks-list" class="stack-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. TIMETABLE VIEW -->
+        <section id="view-timetable" class="view-panel" hidden>
+          <div class="toolbar card">
+            <div class="toolbar-left">
+              <div class="segmented-control" role="group" aria-label="Days shown">
+                <button class="seg-btn active" data-days="5">Mon – Fri</button>
+                <button class="seg-btn" data-days="7">Mon – Sun</button>
+              </div>
+              <select id="timetable-type-filter" aria-label="Filter class type">
+                <option value="all">All Class Types</option>
+                <option value="lecture">Lectures</option>
+                <option value="tutorial">Tutorials</option>
+                <option value="lab">Labs</option>
+                <option value="seminar">Seminars</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="toolbar-right">
+              <span class="toolbar-tip">Click any empty slot to add a class, or click a class to edit/delete.</span>
+            </div>
+          </div>
+
+          <div class="card timetable-card">
+            <div id="timetable-wrapper" class="timetable-wrapper"></div>
+          </div>
+
+          <!-- Compact Course Summary below grid -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">All Scheduled Classes</h2>
+                <p class="card-subtitle">Quick list view for editing or removing classes</p>
+              </div>
+            </div>
+            <div id="classes-list-view" class="classes-grid"></div>
+          </div>
+        </section>
+
+        <!-- 3. TASKS & EVENTS VIEW -->
+        <section id="view-tasks" class="view-panel" hidden>
+          <div class="toolbar card">
+            <div class="toolbar-left wrap">
+              <select id="filter-category" aria-label="Filter by category">
+                <option value="all">All Categories</option>
+                <option value="assignment">Assignments</option>
+                <option value="tutorial">Tutorial Tasks</option>
+                <option value="exam">Exams &amp; Quizzes</option>
+                <option value="event">Events</option>
+              </select>
+              <select id="filter-status" aria-label="Filter by status">
+                <option value="active">Active (To Do &amp; In Progress)</option>
+                <option value="all">All Statuses</option>
+                <option value="todo">To Do</option>
+                <option value="in-progress">In Progress</option>
+                <option value="done">Completed</option>
+                <option value="overdue">Overdue</option>
+              </select>
+              <select id="filter-priority" aria-label="Filter by priority">
+                <option value="all">All Priorities</option>
+                <option value="urgent">Urgent</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+              <select id="filter-course" aria-label="Filter by course">
+                <option value="all">All Courses</option>
+              </select>
+            </div>
+            <div class="toolbar-right">
+              <select id="sort-tasks" aria-label="Sort tasks">
+                <option value="date-asc">Sort: Earliest Due / Date</option>
+                <option value="date-desc">Sort: Latest Due / Date</option>
+                <option value="priority">Sort: Highest Priority</option>
+                <option value="course">Sort: Course</option>
+              </select>
+              <button id="clear-completed-btn" class="btn-ghost-sm">Clear Completed</button>
+            </div>
+          </div>
+
+          <div id="tasks-container" class="tasks-groups"></div>
+        </section>
+
+        <!-- 4. CALENDAR VIEW -->
+        <section id="view-calendar" class="view-panel" hidden>
+          <div class="calendar-layout">
+            <div class="card calendar-main">
+              <div class="calendar-header">
+                <div class="calendar-nav">
+                  <button id="cal-prev-btn" class="icon-btn" aria-label="Previous month">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                  </button>
+                  <h2 id="cal-month-label" class="card-title"></h2>
+                  <button id="cal-next-btn" class="icon-btn" aria-label="Next month">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                  </button>
+                </div>
+                <div class="calendar-controls">
+                  <label class="checkbox-inline">
+                    <input type="checkbox" id="cal-show-classes" checked />
+                    <span>Show weekly classes</span>
+                  </label>
+                  <button id="cal-today-btn" class="btn-ghost-sm">Today</button>
+                </div>
+              </div>
+              <div id="calendar-grid" class="calendar-grid"></div>
+            </div>
+
+            <div class="card calendar-detail-panel">
+              <div class="card-header">
+                <div>
+                  <h2 id="cal-selected-date-title" class="card-title">Select a day</h2>
+                  <p id="cal-selected-date-sub" class="card-subtitle"></p>
+                </div>
+                <button id="cal-add-for-day-btn" class="btn btn-primary btn-sm">+ Add</button>
+              </div>
+              <div id="cal-day-items" class="stack-list"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Datalist for course autocomplete -->
+  <datalist id="course-suggestions"></datalist>
+
+  <!-- MODAL: Add / Edit Timetable Class -->
+  <div id="class-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="class-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="class-modal-title">Add Timetable Class</h2>
+        <button class="icon-btn modal-close" data-close-modal="class-modal" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="class-form" class="modal-body">
+        <input type="hidden" id="class-id" />
+        <div class="form-row two-col">
+          <div class="form-field">
+            <label for="class-code">Course Code *</label>
+            <input type="text" id="class-code" placeholder="e.g. CS201" required />
+          </div>
+          <div class="form-field">
+            <label for="class-type">Class Type *</label>
+            <select id="class-type" required>
+              <option value="lecture">Lecture</option>
+              <option value="tutorial">Tutorial</option>
+              <option value="lab">Lab / Practical</option>
+              <option value="seminar">Seminar</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="class-name">Course Name *</label>
+          <input type="text" id="class-name" placeholder="e.g. Data Structures & Algorithms" required />
+        </div>
+
+        <div class="form-row three-col">
+          <div class="form-field">
+            <label for="class-day">Day of Week *</label>
+            <select id="class-day" required>
+              <option value="1">Monday</option>
+              <option value="2">Tuesday</option>
+              <option value="3">Wednesday</option>
+              <option value="4">Thursday</option>
+              <option value="5">Friday</option>
+              <option value="6">Saturday</option>
+              <option value="0">Sunday</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="class-start">Start Time *</label>
+            <input type="time" id="class-start" value="09:00" required />
+          </div>
+          <div class="form-field">
+            <label for="class-end">End Time *</label>
+            <input type="time" id="class-end" value="11:00" required />
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="form-field">
+            <label for="class-location">Room / Venue / Link</label>
+            <input type="text" id="class-location" placeholder="e.g. Lecture Hall B / Zoom" />
+          </div>
+          <div class="form-field">
+            <label for="class-lecturer">Lecturer / Tutor</label>
+            <input type="text" id="class-lecturer" placeholder="e.g. Dr. Tan" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Color Tag</label>
+          <div class="color-swatches" id="class-color-swatches">
+            <button type="button" class="swatch active" data-color="#4f46e5" style="--swatch:#4f46e5" aria-label="Indigo"></button>
+            <button type="button" class="swatch" data-color="#0284c7" style="--swatch:#0284c7" aria-label="Sky"></button>
+            <button type="button" class="swatch" data-color="#059669" style="--swatch:#059669" aria-label="Emerald"></button>
+            <button type="button" class="swatch" data-color="#d97706" style="--swatch:#d97706" aria-label="Amber"></button>
+            <button type="button" class="swatch" data-color="#e11d48" style="--swatch:#e11d48" aria-label="Rose"></button>
+            <button type="button" class="swatch" data-color="#7c3aed" style="--swatch:#7c3aed" aria-label="Violet"></button>
+            <button type="button" class="swatch" data-color="#0d9488" style="--swatch:#0d9488" aria-label="Teal"></button>
+            <button type="button" class="swatch" data-color="#db2777" style="--swatch:#db2777" aria-label="Pink"></button>
+          </div>
+          <input type="hidden" id="class-color" value="#4f46e5" />
+        </div>
+
+        <div class="form-field">
+          <label for="class-notes">Notes</label>
+          <textarea id="class-notes" rows="2" placeholder="Optional notes, syllabus link, attendance code..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="delete-class-btn" class="btn btn-danger" hidden>Delete Class</button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-secondary" data-close-modal="class-modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Class</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Assignment, Tutorial Task, Exam or Event -->
+  <div id="item-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="item-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="item-modal-title">Add Task / Event</h2>
+        <button class="icon-btn modal-close" data-close-modal="item-modal" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="item-form" class="modal-body">
+        <input type="hidden" id="item-id" />
+
+        <div class="form-field">
+          <label for="item-title">Title *</label>
+          <input type="text" id="item-title" placeholder="e.g. Database ER Diagram Assignment" required />
+        </div>
+
+        <div class="form-row two-col">
+          <div class="form-field">
+            <label for="item-category">Category *</label>
+            <select id="item-category" required>
+              <option value="assignment">Assignment Deadline</option>
+              <option value="tutorial">Tutorial Task</option>
+              <option value="exam">Exam / Quiz</option>
+              <option value="event">Event / Other</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="item-course">Course / Tag</label>
+            <input type="text" id="item-course" placeholder="e.g. CS201 or Club" list="course-suggestions" />
+          </div>
+        </div>
+
+        <div class="form-row three-col">
+          <div class="form-field">
+            <label for="item-date">Date / Due Date *</label>
+            <input type="date" id="item-date" required />
+          </div>
+          <div class="form-field">
+            <label for="item-time">Time</label>
+            <input type="time" id="item-time" value="23:59" />
+          </div>
+          <div class="form-field">
+            <label for="item-end-time">End Time (Optional)</label>
+            <input type="time" id="item-end-time" />
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="form-field">
+            <label for="item-priority">Priority</label>
+            <select id="item-priority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="item-status">Status</label>
+            <select id="item-status">
+              <option value="todo">To Do</option>
+              <option value="in-progress">In Progress</option>
+              <option value="done">Completed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="item-location">Location / Submission Link</label>
+          <input type="text" id="item-location" placeholder="e.g. Canvas / Moodle / Room 304" />
+        </div>
+
+        <div class="form-field">
+          <label for="item-notes">Description / Checklist Notes</label>
+          <textarea id="item-notes" rows="3" placeholder="Write task details, rubric notes, or items to prepare..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="delete-item-btn" class="btn btn-danger" hidden>Delete</button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-secondary" data-close-modal="item-modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
